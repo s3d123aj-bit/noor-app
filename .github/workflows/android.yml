@@ -2,8 +2,16 @@ name: Build Android APK
 
 on:
   workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version (leave empty for auto 1.0.<run>)'
+        required: false
+        type: string
   push:
     branches: [main, master]
+
+permissions:
+  contents: write
 
 jobs:
   apk:
@@ -22,11 +30,27 @@ jobs:
           if [ -n "$ANDROID_HOME" ] && [ -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
             yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           fi
+      - name: Determine release version
+        id: ver
+        run: |
+          VER="${{ github.event.inputs.version }}"
+          if [ -z "$VER" ]; then
+            VER="1.0.${{ github.run_number }}"
+          fi
+          VER="${VER#v}"
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VER" >> "$GITHUB_OUTPUT"
+          echo "code=${{ github.run_number }}" >> "$GITHUB_OUTPUT"
       - name: Install dependencies
         run: npm install --ignore-scripts
       - name: Build web app
+        env:
+          VITE_APP_VERSION: ${{ steps.ver.outputs.version }}
         run: npx tsc && npx vite build
       - name: Prepare Android project
+        env:
+          APP_VERSION: ${{ steps.ver.outputs.version }}
+          APP_VERSION_CODE: ${{ steps.ver.outputs.code }}
         run: node scripts/prepare-android.mjs
       - name: Build debug APK
         working-directory: android
@@ -35,3 +59,11 @@ jobs:
         with:
           name: Noor-Android-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Publish GitHub Release (for in-app update checks)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          name: "نور v${{ steps.ver.outputs.version }}"
+          body: "تحديث جديد لتطبيق نور — يتضمن أحدث التحسينات وأصوات الأذان الحقيقية."
+          files: android/app/build/outputs/apk/debug/app-debug.apk
+          make_latest: "true"
