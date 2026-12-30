@@ -22,17 +22,14 @@ export const ShareModal: React.FC<ShareModalProps> = ({
   const [copiedType, setCopiedType] = useState<'app' | 'prayers' | null>(null);
   const [mobileTab, setMobileTab] = useState<'android' | 'iphone'>('android');
 
-  const publicUrl =
-    typeof window !== 'undefined' && window.location.protocol === 'https:'
-      ? window.location.origin
-      : '';
+  const publicUrl = 'https://github.com/s3d123aj-bit/noor-app/releases/latest';
 
   const appShareText =
-    '🌙 تطبيق نور (Noor) — مواقيت الصلاة الدقيقة والمنبه الذكي\n' +
+    '🌙 تطبيق نور (Noor) — مواقيت الصلاة والأذكار والمنبه الذكي\n' +
     '✅ حساب دقيق لمواقيت الصلاة يعمل بدون إنترنت\n' +
-    '✅ منبه ذكي وتنبيهات أذان مخصصة\n' +
-    '✅ متاح على أندرويد وآيفون والكمبيوتر' +
-    (publicUrl ? `\n🔗 ${publicUrl}` : '');
+    '✅ أصوات أذان حقيقية ومنبه ذكي\n' +
+    '✅ المسبحة الإلكترونية وأذكار حصن المسلم كاملة\n' +
+    `🔗 التحميل: ${publicUrl}`;
 
   const now = new Date();
   const prayersShareText = prayerTimes
@@ -125,7 +122,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
             <button
               onClick={() =>
                 openExternal(
-                  `https://t.me/share/url?url=${encodeURIComponent(publicUrl || 'https://vercel.com')}&text=${encodeURIComponent(appShareText)}`
+                  `https://t.me/share/url?url=${encodeURIComponent(publicUrl)}&text=${encodeURIComponent(appShareText)}`
                 )
               }
               className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-400 text-xs font-semibold"

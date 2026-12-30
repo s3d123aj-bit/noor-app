@@ -2,7 +2,8 @@ import { Capacitor } from '@capacitor/core';
 import { CapacitorUpdater, type BundleInfo } from '@capgo/capacitor-updater';
 import { compareVersions, CURRENT_VERSION } from './updateChecker';
 
-export const OTA_MANIFEST_URL = 'https://noor-desktop.vercel.app/ota/version.json';
+export const OTA_MANIFEST_URL =
+  'https://github.com/s3d123aj-bit/noor-app/releases/latest/download/version.json';
 const OTA_VERSION_KEY = 'noor_ota_installed_version';
 
 export interface OtaUpdateReady {
@@ -38,8 +39,7 @@ function isTrustedOtaUrl(url: string): boolean {
     const parsed = new URL(url);
     return (
       parsed.protocol === 'https:' &&
-      (parsed.hostname === 'noor-desktop.vercel.app' ||
-        parsed.hostname === 'github.com' ||
+      (parsed.hostname === 'github.com' ||
         parsed.hostname.endsWith('.githubusercontent.com'))
     );
   } catch {

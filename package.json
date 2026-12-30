@@ -1,19 +1,15 @@
 {
   "name": "noor-desktop",
-  "version": "1.1.0",
-  "description": "نور (Noor Desktop) - Smart Alarm Clock & Islamic Prayer Times",
-  "main": "dist-electron/main.js",
-  "author": "Noor Desktop",
+  "version": "1.2.0",
+  "description": "نور (Noor) - Smart Alarm Clock, Islamic Prayer Times & Adhkar",
+  "author": "Noor App",
   "license": "MIT",
   "scripts": {
     "dev": "vite",
     "build:web": "tsc && vite build",
     "build:ota": "node scripts/build-ota-bundle.mjs",
-    "build": "tsc && vite build && tsc -p tsconfig.node.json",
-    "preview": "vite preview",
-    "electron:dev": "concurrently -k \"vite\" \"wait-on http://localhost:5173 && tsc -p tsconfig.node.json && electron .\"",
-    "electron:build": "npm run build && electron-builder --win",
-    "pack": "npm run build && electron-builder --dir"
+    "build": "tsc && vite build",
+    "preview": "vite preview"
   },
   "dependencies": {
     "@capacitor/android": "^6.2.4",

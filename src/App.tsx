@@ -11,6 +11,7 @@ import {
   Moon,
   Sun,
   Share2,
+  BookOpen,
 } from 'lucide-react';
 import type {
   Alarm,
@@ -31,10 +32,10 @@ import { PrayerTimesView } from './components/PrayerTimesView';
 import { AlarmsView } from './components/AlarmsView';
 import { NotificationsView } from './components/NotificationsView';
 import { SettingsView } from './components/SettingsView';
+import { AdhkarView } from './components/AdhkarView';
 import { AlarmRingingOverlay } from './components/AlarmRingingOverlay';
 import { PrayerDetailModal } from './components/PrayerDetailModal';
 import { ShareModal } from './components/ShareModal';
-import { MobileInstallBanner } from './components/MobileInstallBanner';
 import { UpdateBanner } from './components/UpdateBanner';
 import { checkForAppUpdate, type UpdateInfo } from './utils/updateChecker';
 import {
@@ -213,6 +214,7 @@ export function App() {
   const mobileNavItems: Array<{ id: NavTab; label: string; icon: React.FC<{ className?: string }> }> = [
     { id: 'dashboard', label: 'الرئيسية', icon: LayoutDashboard },
     { id: 'prayers', label: 'المواقيت', icon: Clock },
+    { id: 'adhkar', label: 'الأذكار', icon: BookOpen },
     { id: 'alarms', label: 'المنبّه', icon: AlarmClock },
     { id: 'notifications', label: 'الأذان', icon: Bell },
     { id: 'settings', label: 'الإعدادات', icon: Settings },
@@ -354,7 +356,6 @@ export function App() {
               />
             )}
           </AnimatePresence>
-          <MobileInstallBanner theme={settings?.theme ?? 'dark'} />
           {/* Active Athan Banner */}
           <AnimatePresence>
             {activeAthan && (
@@ -412,6 +413,7 @@ export function App() {
                   onToggleAlarm={handleToggleAlarm}
                 />
               )}
+              {activeTab === 'adhkar' && <AdhkarView theme={settings.theme} />}
               {activeTab === 'notifications' && (
                 <NotificationsView
                   notifications={notifications}
@@ -446,7 +448,7 @@ export function App() {
             <button
               key={item.id}
               onClick={() => setActiveTab(item.id)}
-              className={`relative flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-2xl text-[11px] font-semibold transition-all ${
+              className={`relative flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-2xl text-[10px] font-semibold transition-all ${
                 active
                   ? isDark
                     ? 'text-emerald-400 bg-emerald-500/15'

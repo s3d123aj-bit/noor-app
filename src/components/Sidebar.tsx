@@ -10,10 +10,11 @@ import {
   Sun,
   MapPin,
   Share2,
+  BookOpen,
 } from 'lucide-react';
 import type { DailyPrayerTimes } from '../types';
 
-export type NavTab = 'dashboard' | 'prayers' | 'alarms' | 'notifications' | 'settings';
+export type NavTab = 'dashboard' | 'prayers' | 'alarms' | 'adhkar' | 'notifications' | 'settings';
 
 interface SidebarProps {
   activeTab: NavTab;
@@ -28,6 +29,7 @@ const NAV_ITEMS: Array<{ id: NavTab; label: string; icon: React.FC<{ className?:
   { id: 'dashboard', label: 'الرئيسية', icon: LayoutDashboard },
   { id: 'prayers', label: 'مواقيت الصلاة', icon: Clock },
   { id: 'alarms', label: 'المنبه الذكي', icon: AlarmClock },
+  { id: 'adhkar', label: 'الأذكار والتسابيح', icon: BookOpen },
   { id: 'notifications', label: 'تنبيهات الأذان', icon: Bell },
   { id: 'settings', label: 'الإعدادات', icon: Settings },
 ];

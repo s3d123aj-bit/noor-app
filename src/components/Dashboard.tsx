@@ -12,6 +12,7 @@ import {
   AlarmClock,
   ChevronLeft,
   Share2,
+  BookOpen,
 } from 'lucide-react';
 import type { Alarm, AppSettings, DailyPrayerTimes, PrayerId, PrayerTimeItem } from '../types';
 import { formatCountdown, formatGregorianArabic, formatHijriArabic, getGreeting } from '../utils/format';
@@ -281,6 +282,32 @@ export const Dashboard: React.FC<DashboardProps> = ({
           })}
         </div>
       </div>
+
+      {/* Quick Shortcut to Adhkar & Tasbih */}
+      <button
+        type="button"
+        onClick={() => onNavigate('adhkar')}
+        className={`w-full glass-card rounded-3xl p-5 border flex items-center justify-between gap-4 text-right transition-all cursor-pointer ${
+          isDark
+            ? 'border-emerald-500/25 hover:border-emerald-400/50'
+            : 'border-emerald-200 hover:border-emerald-400'
+        }`}
+      >
+        <div className="flex items-center gap-3.5">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-700 flex items-center justify-center text-gold-300 shadow-lg shadow-emerald-500/25 shrink-0">
+            <BookOpen className="w-6 h-6" />
+          </div>
+          <div>
+            <h4 className={`text-base font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+              الأذكار والتسابيح (حصن المسلم)
+            </h4>
+            <p className={`text-xs mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+              مسبحة إلكترونية تفاعلية + أذكار الصباح والمساء والنوم والصلاة والسفر وغيرها (تعمل أوفلاين)
+            </p>
+          </div>
+        </div>
+        <ChevronLeft className="w-5 h-5 text-emerald-400 shrink-0" />
+      </button>
     </motion.div>
   );
 };
