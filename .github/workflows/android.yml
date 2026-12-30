@@ -1,10 +1,10 @@
-name: Build Android APK
+name: Build Android APK & OTA Release
 
 on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Release version (leave empty for auto 1.0.<run>)'
+        description: 'Release version (leave empty for auto 1.2.<run>)'
         required: false
         type: string
   push:
@@ -35,7 +35,7 @@ jobs:
         run: |
           VER="${{ github.event.inputs.version }}"
           if [ -z "$VER" ]; then
-            VER="1.0.${{ github.run_number }}"
+            VER="1.2.${{ github.run_number }}"
           fi
           VER="${VER#v}"
           echo "version=$VER" >> "$GITHUB_OUTPUT"
@@ -43,10 +43,14 @@ jobs:
           echo "code=${{ github.run_number }}" >> "$GITHUB_OUTPUT"
       - name: Install dependencies
         run: npm install --ignore-scripts
-      - name: Build web app
+      - name: Build mobile web bundle
         env:
           VITE_APP_VERSION: ${{ steps.ver.outputs.version }}
         run: npx tsc && npx vite build
+      - name: Build POSIX OTA update bundle
+        env:
+          OTA_VERSION: ${{ steps.ver.outputs.version }}
+        run: node scripts/build-ota-bundle.mjs
       - name: Prepare Android project
         env:
           APP_VERSION: ${{ steps.ver.outputs.version }}
@@ -59,11 +63,14 @@ jobs:
         with:
           name: Noor-Android-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
-      - name: Publish GitHub Release (for in-app update checks)
+      - name: Publish GitHub Release (APK + OTA bundle)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.ver.outputs.tag }}
           name: "نور v${{ steps.ver.outputs.version }}"
-          body: "تحديث جديد لتطبيق نور — يتضمن أحدث التحسينات وأصوات الأذان الحقيقية."
-          files: android/app/build/outputs/apk/debug/app-debug.apk
+          body: "تحديث جديد لتطبيق نور — الأذكار الشاملة والمسبحة الإلكترونية وأصوات الأذان الحقيقية."
+          files: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            ota-dist/noor-bundle.zip
+            ota-dist/version.json
           make_latest: "true"
