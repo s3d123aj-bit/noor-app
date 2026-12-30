@@ -62,7 +62,36 @@ for (const p of perms) {
 }
 fs.writeFileSync(manifestPath, manifest);
 
-// 3. Sync Android versionName & versionCode so newer APKs install cleanly over older ones
+// 3. Upgrade Gradle/AGP/SDK versions so @capgo/capacitor-updater@6.54+ compiles cleanly
+const varsPath = path.join(root, 'android', 'variables.gradle');
+if (fs.existsSync(varsPath)) {
+  let vars = fs.readFileSync(varsPath, 'utf8');
+  vars = vars.replace(/minSdkVersion\s*=\s*\d+/, 'minSdkVersion = 23');
+  vars = vars.replace(/compileSdkVersion\s*=\s*\d+/, 'compileSdkVersion = 35');
+  vars = vars.replace(/targetSdkVersion\s*=\s*\d+/, 'targetSdkVersion = 35');
+  vars = vars.replace(/androidxAppCompatVersion\s*=\s*'[^']*'/, "androidxAppCompatVersion = '1.7.0'");
+  vars = vars.replace(/androidxCoreVersion\s*=\s*'[^']*'/, "androidxCoreVersion = '1.15.0'");
+  vars = vars.replace(/androidxActivityVersion\s*=\s*'[^']*'/, "androidxActivityVersion = '1.9.3'");
+  vars = vars.replace(/androidxFragmentVersion\s*=\s*'[^']*'/, "androidxFragmentVersion = '1.8.4'");
+  fs.writeFileSync(varsPath, vars);
+}
+
+const rootGradlePath = path.join(root, 'android', 'build.gradle');
+if (fs.existsSync(rootGradlePath)) {
+  let rg = fs.readFileSync(rootGradlePath, 'utf8');
+  rg = rg.replace(/com\.android\.tools\.build:gradle:[0-9.]+/, 'com.android.tools.build:gradle:8.7.2');
+  fs.writeFileSync(rootGradlePath, rg);
+}
+
+const wrapperPath = path.join(root, 'android', 'gradle', 'wrapper', 'gradle-wrapper.properties');
+if (fs.existsSync(wrapperPath)) {
+  let wp = fs.readFileSync(wrapperPath, 'utf8');
+  wp = wp.replace(/gradle-[0-9.]+-all\.zip/, 'gradle-8.9-all.zip');
+  wp = wp.replace(/gradle-[0-9.]+-bin\.zip/, 'gradle-8.9-bin.zip');
+  fs.writeFileSync(wrapperPath, wp);
+}
+
+// 4. Sync Android versionName & versionCode so newer APKs install cleanly over older ones
 const gradlePath = path.join(root, 'android', 'app', 'build.gradle');
 if (fs.existsSync(gradlePath)) {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
