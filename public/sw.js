@@ -1,4 +1,4 @@
-const CACHE_NAME = 'noor-pwa-v3';
+const CACHE_NAME = 'noor-pwa-v4';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -7,11 +7,13 @@ const CORE_ASSETS = [
   './assets/icon-512.png',
   './assets/apple-touch-icon.png',
   './assets/icon.png',
+  './assets/sounds/athan-makkah.mp3',
+  './assets/sounds/athan-abdulbaset.mp3',
+  './assets/sounds/athan-refaat.mp3',
+  './assets/sounds/athan-minshawi.mp3',
   './assets/sounds/alarm-noor.wav',
   './assets/sounds/alarm-chime.wav',
   './assets/sounds/alarm-gentle.wav',
-  './assets/sounds/athan-makkah.wav',
-  './assets/sounds/athan-fajr.wav',
   './assets/sounds/pre-prayer.wav',
 ];
 

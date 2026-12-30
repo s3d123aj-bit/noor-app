@@ -60,7 +60,15 @@ export interface PrayerNotificationConfig {
   athanSound: string;
 }
 
-export type AlarmSoundId = 'alarm-noor' | 'alarm-chime' | 'alarm-gentle' | 'athan-makkah' | 'athan-fajr';
+export type AlarmSoundId =
+  | 'alarm-noor'
+  | 'alarm-chime'
+  | 'alarm-gentle'
+  | 'athan-makkah'
+  | 'athan-abdulbaset'
+  | 'athan-refaat'
+  | 'athan-minshawi'
+  | 'athan-fajr';
 
 export interface Alarm {
   id: string;

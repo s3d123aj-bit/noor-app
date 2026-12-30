@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Bell, Volume2, Play, Square } from 'lucide-react';
 import type { AppSettings, PrayerId, PrayerNotificationConfig } from '../types';
-import { audioPlayer } from '../utils/audio';
+import { audioPlayer, ATHAN_OPTIONS } from '../utils/audio';
 
 interface NotificationsViewProps {
   notifications: PrayerNotificationConfig[];
@@ -44,12 +44,12 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({
     }
   };
 
-  const togglePreview = async (soundId: string) => {
-    if (playingId === soundId) {
+  const togglePreview = async (key: string, soundId: string) => {
+    if (playingId === key) {
       audioPlayer.stop();
       setPlayingId(null);
     } else {
-      setPlayingId(soundId);
+      setPlayingId(key);
       await audioPlayer.play(soundId, settings.athanVolume, false);
     }
   };
@@ -139,19 +139,19 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({
 
                 {!isSunrise && (
                   <button
-                    onClick={() => togglePreview(cfg.athanSound)}
+                    onClick={() => togglePreview(cfg.prayerId, cfg.athanSound)}
                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors ${
-                      playingId === cfg.athanSound
+                      playingId === cfg.prayerId
                         ? 'bg-rose-500/20 border-rose-500/40 text-rose-400'
                         : 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400'
                     }`}
                   >
-                    {playingId === cfg.athanSound ? (
+                    {playingId === cfg.prayerId ? (
                       <Square className="w-3.5 h-3.5" />
                     ) : (
                       <Play className="w-3.5 h-3.5" />
                     )}
-                    <span>{playingId === cfg.athanSound ? 'إيقاف' : 'سماع الأذان'}</span>
+                    <span>{playingId === cfg.prayerId ? 'إيقاف' : 'سماع الأذان'}</span>
                   </button>
                 )}
               </div>
@@ -172,21 +172,49 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({
                   />
                 </label>
 
-                {/* Play Athan */}
+                {/* Play Athan + Muezzin selector */}
                 {!isSunrise && (
-                  <label className="flex items-center justify-between cursor-pointer">
-                    <span className={isDark ? 'text-slate-300' : 'text-slate-700'}>
-                      تشغيل صوت الأذان تلقائياً
-                    </span>
-                    <input
-                      type="checkbox"
-                      checked={cfg.playAthan}
-                      onChange={(e) =>
-                        onUpdateNotification({ ...cfg, playAthan: e.target.checked })
-                      }
-                      className="w-4 h-4 accent-emerald-500 rounded"
-                    />
-                  </label>
+                  <>
+                    <label className="flex items-center justify-between cursor-pointer">
+                      <span className={isDark ? 'text-slate-300' : 'text-slate-700'}>
+                        تشغيل صوت الأذان تلقائياً
+                      </span>
+                      <input
+                        type="checkbox"
+                        checked={cfg.playAthan}
+                        onChange={(e) =>
+                          onUpdateNotification({ ...cfg, playAthan: e.target.checked })
+                        }
+                        className="w-4 h-4 accent-emerald-500 rounded"
+                      />
+                    </label>
+
+                    <div className="flex items-center justify-between gap-2">
+                      <span className={isDark ? 'text-slate-300' : 'text-slate-700'}>
+                        صوت المؤذن
+                      </span>
+                      <select
+                        value={cfg.athanSound}
+                        onChange={(e) =>
+                          onUpdateNotification({
+                            ...cfg,
+                            athanSound: e.target.value,
+                          })
+                        }
+                        className={`px-3 py-1.5 rounded-xl border text-xs outline-none max-w-[60%] ${
+                          isDark
+                            ? 'bg-navy-950 border-white/10 text-white'
+                            : 'bg-white border-slate-200 text-slate-900'
+                        }`}
+                      >
+                        {ATHAN_OPTIONS.map((opt) => (
+                          <option key={opt.id} value={opt.id}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </>
                 )}
 
                 {/* Notify before minutes */}

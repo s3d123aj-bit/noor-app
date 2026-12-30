@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Sun, Moon, Power, MonitorDown, Clock, Calendar, Database, Laptop } from 'lucide-react';
+import { Sun, Moon, Power, MonitorDown, Clock, Calendar, Database, Laptop, RefreshCw, Download } from 'lucide-react';
 import type { AppSettings } from '../types';
+import { checkForAppUpdate, CURRENT_VERSION, type UpdateInfo } from '../utils/updateChecker';
 
 interface SettingsViewProps {
   settings: AppSettings;
@@ -12,6 +13,22 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ settings, onUpdateSe
   const isDark = settings.theme === 'dark';
   const isDesktop = typeof window !== 'undefined' && !!window.noorAPI;
   const [wakeStatus, setWakeStatus] = useState<{ ok: boolean; count: number; nextEvents: string[] } | null>(null);
+  const [checkingUpdate, setCheckingUpdate] = useState(false);
+  const [updateResult, setUpdateResult] = useState<{ status: 'idle' | 'latest' | 'available' | 'error'; info?: UpdateInfo }>({ status: 'idle' });
+
+  const handleCheckUpdate = async () => {
+    setCheckingUpdate(true);
+    setUpdateResult({ status: 'idle' });
+    const info = await checkForAppUpdate();
+    setCheckingUpdate(false);
+    if (!info) {
+      setUpdateResult({ status: 'error' });
+    } else if (info.hasUpdate) {
+      setUpdateResult({ status: 'available', info });
+    } else {
+      setUpdateResult({ status: 'latest', info });
+    }
+  };
 
   useEffect(() => {
     if (!window.noorAPI?.getWakeStatus) return;
@@ -172,12 +189,64 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ settings, onUpdateSe
           </select>
         </div>
 
-        <div className="pt-4 border-t border-white/10 flex items-center justify-between text-xs">
+        <div className="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-2 text-emerald-400 font-semibold">
-            <Database className="w-4 h-4" />
-            <span>قاعدة البيانات المحلية (SQLite) نشطة — جميع الإعدادات والمواقيت محفوظة للعمل دون إنترنت</span>
+            <Database className="w-4 h-4 shrink-0" />
+            <span>
+              {isDesktop
+                ? 'قاعدة البيانات المحلية (SQLite) نشطة — جميع الإعدادات والمواقيت محفوظة للعمل دون إنترنت'
+                : 'التخزين المحلي نشط — التطبيق والأصوات متاحة للعمل دون إنترنت'}
+            </span>
           </div>
-          <span className="text-slate-400">الإصدار 1.0.0</span>
+          <span className="text-slate-400 font-mono">v{CURRENT_VERSION}</span>
+        </div>
+
+        {/* App Updates Checker (GitHub Releases APK) */}
+        <div className="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div className={`text-sm font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+              تحديثات التطبيق (أندرويد APK)
+            </div>
+            <div className={`text-xs mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+              {updateResult.status === 'latest'
+                ? `✓ أنت تستخدم أحدث إصدار (v${CURRENT_VERSION})`
+                : updateResult.status === 'available' && updateResult.info
+                ? `🎉 يتوفر إصدار جديد: v${updateResult.info.latestVersion}`
+                : updateResult.status === 'error'
+                ? 'لا يوجد إصدار منشور بعد أو تعذر الاتصال بـ GitHub'
+                : 'تحقق تلقائياً من وجود إصدار أحدث لتنزيله فوق النسخة الحالية'}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            {updateResult.status === 'available' && updateResult.info && (
+              <button
+                onClick={() =>
+                  window.open(
+                    updateResult.info!.apkUrl || updateResult.info!.releaseUrl,
+                    '_blank',
+                    'noopener,noreferrer'
+                  )
+                }
+                className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold shadow"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>تنزيل التحديث</span>
+              </button>
+            )}
+            <button
+              onClick={handleCheckUpdate}
+              disabled={checkingUpdate}
+              className={`flex items-center gap-1.5 px-4 py-2 rounded-xl border text-xs font-semibold transition-colors disabled:opacity-60 ${
+                isDark
+                  ? 'bg-navy-800 border-white/10 text-slate-200 hover:bg-navy-700'
+                  : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100'
+              }`}
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${checkingUpdate ? 'animate-spin' : ''}`} />
+              <span>التحقق من التحديثات</span>
+            </button>
+          </div>
         </div>
       </div>
     </motion.div>

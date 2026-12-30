@@ -5,6 +5,9 @@ const VALID_SOUNDS: ReadonlySet<AlarmSoundId> = new Set([
   'alarm-chime',
   'alarm-gentle',
   'athan-makkah',
+  'athan-abdulbaset',
+  'athan-refaat',
+  'athan-minshawi',
   'athan-fajr',
 ]);
 

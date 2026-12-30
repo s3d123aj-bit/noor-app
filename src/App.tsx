@@ -35,6 +35,8 @@ import { AlarmRingingOverlay } from './components/AlarmRingingOverlay';
 import { PrayerDetailModal } from './components/PrayerDetailModal';
 import { ShareModal } from './components/ShareModal';
 import { MobileInstallBanner } from './components/MobileInstallBanner';
+import { UpdateBanner } from './components/UpdateBanner';
+import { checkForAppUpdate, type UpdateInfo } from './utils/updateChecker';
 
 export function App() {
   const api = useMemo(() => getPlatformAPI(), []);
@@ -48,6 +50,8 @@ export function App() {
   const [activeAthan, setActiveAthan] = useState<{ prayerNameAr: string } | null>(null);
   const [selectedPrayer, setSelectedPrayer] = useState<PrayerTimeItem | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
+  const [availableUpdate, setAvailableUpdate] = useState<UpdateInfo | null>(null);
+  const [updateBannerHidden, setUpdateBannerHidden] = useState(false);
 
   useEffect(() => {
     const splashTimer = setTimeout(() => setShowSplash(false), 1400);
@@ -88,6 +92,23 @@ export function App() {
       unsubStop?.();
     };
   }, [api]);
+
+  useEffect(() => {
+    let active = true;
+    const timer = setTimeout(() => {
+      checkForAppUpdate().then((info) => {
+        if (!active || !info || !info.hasUpdate) return;
+        const dismissed = localStorage.getItem('noor_dismissed_update');
+        if (dismissed === info.latestVersion) return;
+        setAvailableUpdate(info);
+        setUpdateBannerHidden(false);
+      });
+    }, 2500);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, []);
 
   useEffect(() => {
     if (!settings) return;
@@ -143,7 +164,7 @@ export function App() {
       time: hhmm,
       enabled: true,
       days: [0, 1, 2, 3, 4, 5, 6],
-      sound: prayer.id === 'fajr' ? 'athan-fajr' : 'alarm-noor',
+      sound: prayer.id === 'fajr' ? 'athan-makkah' : 'alarm-noor',
       snoozeMinutes: 5,
       volume: settings?.athanVolume ?? 85,
     });
@@ -291,6 +312,22 @@ export function App() {
         />
 
         <main className="flex-1 overflow-y-auto scroll-touch p-4 sm:p-6 lg:p-8 pb-28 md:pb-8 relative">
+          <AnimatePresence>
+            {availableUpdate && !updateBannerHidden && (
+              <UpdateBanner
+                update={availableUpdate}
+                theme={settings?.theme ?? 'dark'}
+                onDismiss={() => {
+                  try {
+                    localStorage.setItem('noor_dismissed_update', availableUpdate.latestVersion);
+                  } catch {
+                    // ignore
+                  }
+                  setUpdateBannerHidden(true);
+                }}
+              />
+            )}
+          </AnimatePresence>
           <MobileInstallBanner theme={settings?.theme ?? 'dark'} />
           {/* Active Athan Banner */}
           <AnimatePresence>

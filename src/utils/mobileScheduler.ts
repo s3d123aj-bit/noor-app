@@ -9,8 +9,8 @@ import { calcPrayersWeb } from './webFallback';
  * on iOS), so they fire while the screen is locked and the app is fully closed.
  */
 
-const ALARM_CHANNEL = 'noor-alarm';
-const ATHAN_CHANNEL = 'noor-athan';
+const ALARM_CHANNEL = 'noor-alarm-v2';
+const ATHAN_CHANNEL = 'noor-athan-v2';
 const REMINDER_CHANNEL = 'noor-reminder';
 const MAX_PENDING = 60; // iOS keeps at most 64 pending notifications
 const PRAYER_DAYS = 6;
@@ -54,10 +54,10 @@ async function ensurePermissionsAndChannels(): Promise<boolean> {
       await LocalNotifications.createChannel({
         id: ATHAN_CHANNEL,
         name: 'الأذان',
-        description: 'تنبيه دخول وقت الصلاة مع الأذان',
+        description: 'تنبيه دخول وقت الصلاة مع صوت الأذان الحقيقي',
         importance: 5,
         visibility: 1,
-        sound: 'athan_long',
+        sound: 'athan_real',
         vibration: true,
       });
       await LocalNotifications.createChannel({
@@ -74,8 +74,10 @@ async function ensurePermissionsAndChannels(): Promise<boolean> {
 }
 
 function soundFor(kind: 'alarm' | 'athan'): string {
-  const base = kind === 'alarm' ? 'alarm_noor_long' : 'athan_long';
-  return Capacitor.getPlatform() === 'ios' ? `${base}.wav` : base;
+  if (kind === 'athan') {
+    return Capacitor.getPlatform() === 'ios' ? 'athan_real.mp3' : 'athan_real';
+  }
+  return Capacitor.getPlatform() === 'ios' ? 'alarm_noor_long.wav' : 'alarm_noor_long';
 }
 
 export async function syncMobileNotifications(

@@ -1,5 +1,17 @@
 import { getPlatformAPI } from './webFallback';
 
+const MP3_SOUNDS: ReadonlySet<string> = new Set([
+  'athan-makkah',
+  'athan-abdulbaset',
+  'athan-refaat',
+  'athan-minshawi',
+]);
+
+export function getSoundFilename(soundId: string): string {
+  const ext = MP3_SOUNDS.has(soundId) ? 'mp3' : 'wav';
+  return `sounds/${soundId}.${ext}`;
+}
+
 class AudioController {
   private currentAudio: HTMLAudioElement | null = null;
 
@@ -7,7 +19,7 @@ class AudioController {
     this.stop();
     try {
       const api = getPlatformAPI();
-      const url = await api.getAssetPath(`sounds/${soundId}.wav`);
+      const url = await api.getAssetPath(getSoundFilename(soundId));
       const audio = new Audio(url);
       audio.volume = Math.max(0, Math.min(1, volumePercent / 100));
       audio.loop = loop;
@@ -30,9 +42,16 @@ class AudioController {
 export const audioPlayer = new AudioController();
 
 export const SOUND_OPTIONS: Array<{ id: string; label: string; category: 'alarm' | 'athan' }> = [
+  { id: 'athan-makkah', label: 'أذان الحرم المكي (حقيقي)', category: 'athan' },
+  { id: 'athan-abdulbaset', label: 'الشيخ عبد الباسط عبد الصمد (حقيقي)', category: 'athan' },
+  { id: 'athan-refaat', label: 'الشيخ محمد رفعت (حقيقي)', category: 'athan' },
+  { id: 'athan-minshawi', label: 'الشيخ محمد صديق المنشاوي (حقيقي)', category: 'athan' },
   { id: 'alarm-noor', label: 'نغمة نور الهادئة', category: 'alarm' },
   { id: 'alarm-chime', label: 'جرس كلاسيكي واضح', category: 'alarm' },
   { id: 'alarm-gentle', label: 'إشراقة الفجر الناعمة', category: 'alarm' },
-  { id: 'athan-makkah', label: 'نداء الأذان (مقام الحجاز)', category: 'athan' },
-  { id: 'athan-fajr', label: 'نداء أذان الفجر', category: 'athan' },
+  { id: 'athan-fajr', label: 'نغمة فجر هادئة (بديلة)', category: 'athan' },
 ];
+
+export const ATHAN_OPTIONS = SOUND_OPTIONS.filter(
+  (s) => s.category === 'athan' && s.id !== 'athan-fajr'
+);

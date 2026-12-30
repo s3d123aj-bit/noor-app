@@ -44,7 +44,7 @@ const DEFAULT_SETTINGS: AppSettings = {
 };
 
 const DEFAULT_NOTIFICATIONS: PrayerNotificationConfig[] = [
-  { prayerId: 'fajr', notifyBeforeMinutes: 10, notifyAtTime: true, playAthan: true, athanSound: 'athan-fajr' },
+  { prayerId: 'fajr', notifyBeforeMinutes: 10, notifyAtTime: true, playAthan: true, athanSound: 'athan-makkah' },
   { prayerId: 'sunrise', notifyBeforeMinutes: 10, notifyAtTime: true, playAthan: false, athanSound: 'pre-prayer' },
   { prayerId: 'dhuhr', notifyBeforeMinutes: 10, notifyAtTime: true, playAthan: true, athanSound: 'athan-makkah' },
   { prayerId: 'asr', notifyBeforeMinutes: 10, notifyAtTime: true, playAthan: true, athanSound: 'athan-makkah' },
