@@ -1,20 +1,37 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Download, Sparkles, X } from 'lucide-react';
+import { Download, RefreshCw, Sparkles, X } from 'lucide-react';
 import type { UpdateInfo } from '../utils/updateChecker';
+import type { OtaUpdateReady } from '../utils/otaUpdater';
 
 interface UpdateBannerProps {
-  update: UpdateInfo;
+  update?: UpdateInfo | null;
+  otaUpdate?: OtaUpdateReady | null;
   theme: 'dark' | 'light';
+  onApplyOta?: () => void;
   onDismiss: () => void;
 }
 
-export const UpdateBanner: React.FC<UpdateBannerProps> = ({ update, theme, onDismiss }) => {
+export const UpdateBanner: React.FC<UpdateBannerProps> = ({
+  update,
+  otaUpdate,
+  theme,
+  onApplyOta,
+  onDismiss,
+}) => {
   const isDark = theme === 'dark';
-  const downloadHref = update.apkUrl || update.releaseUrl;
 
-  const handleDownload = () => {
-    window.open(downloadHref, '_blank', 'noopener,noreferrer');
+  const isOta = Boolean(otaUpdate);
+  const version = otaUpdate?.version ?? update?.latestVersion ?? '';
+  const notes = otaUpdate?.notes ?? update?.notes ?? '';
+  const downloadHref = update?.apkUrl || update?.releaseUrl || '';
+
+  const handleAction = () => {
+    if (isOta && onApplyOta) {
+      onApplyOta();
+    } else if (downloadHref) {
+      window.open(downloadHref, '_blank', 'noopener,noreferrer');
+    }
   };
 
   return (
@@ -34,23 +51,36 @@ export const UpdateBanner: React.FC<UpdateBannerProps> = ({ update, theme, onDis
         </div>
         <div className="min-w-0">
           <div className="text-sm font-bold">
-            يتوفر إصدار جديد من نور (v{update.latestVersion})
+            {isOta
+              ? `تم تنزيل تحديث جديد (v${version}) — جاهز للتطبيق!`
+              : `يتوفر إصدار جديد من نور (v${version})`}
           </div>
           <div className={`text-xs mt-0.5 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
-            {update.notes
-              ? update.notes
-              : 'اضغط لتنزيل ملف الـ APK الجديد وتثبيته فوق النسخة الحالية بدون فقدان منبهاتك.'}
+            {notes
+              ? notes
+              : isOta
+              ? 'اضغط لتطبيق التحديث وإعادة تشغيل التطبيق فوراً بدون تنزيل APK جديد.'
+              : 'اضغط لتنزيل أحدث إصدار APK من نور.'}
           </div>
         </div>
       </div>
 
       <div className="flex items-center gap-2 shrink-0">
         <button
-          onClick={handleDownload}
+          onClick={handleAction}
           className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold shadow-lg shadow-emerald-500/25 transition-colors"
         >
-          <Download className="w-3.5 h-3.5" />
-          <span>{update.apkUrl ? 'تنزيل الـ APK' : 'عرض التحديث'}</span>
+          {isOta ? (
+            <>
+              <RefreshCw className="w-3.5 h-3.5" />
+              <span>تحديث وإعادة التشغيل</span>
+            </>
+          ) : (
+            <>
+              <Download className="w-3.5 h-3.5" />
+              <span>{update?.apkUrl ? 'تنزيل الـ APK' : 'عرض التحديث'}</span>
+            </>
+          )}
         </button>
         <button
           onClick={onDismiss}

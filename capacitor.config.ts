@@ -8,6 +8,12 @@ const config = {
   ios: {
     contentInset: 'always',
   },
+  plugins: {
+    CapacitorUpdater: {
+      autoUpdate: false,
+      resetWhenUpdate: true,
+    },
+  },
 };
 
 export default config;

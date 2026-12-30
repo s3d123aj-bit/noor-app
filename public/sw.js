@@ -38,8 +38,8 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  // Only handle same-origin HTTPS/HTTP requests (never cache third-party API responses)
-  if (url.origin !== self.location.origin) return;
+  // Only handle same-origin HTTPS/HTTP requests (never cache third-party APIs or OTA update manifests/bundles)
+  if (url.origin !== self.location.origin || url.pathname.startsWith('/ota/')) return;
 
   // Navigation requests: network-first, fallback to cached index.html when offline
   if (req.mode === 'navigate') {

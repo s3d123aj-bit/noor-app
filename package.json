@@ -1,6 +1,6 @@
 {
   "name": "noor-desktop",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "نور (Noor Desktop) - Smart Alarm Clock & Islamic Prayer Times",
   "main": "dist-electron/main.js",
   "author": "Noor Desktop",
@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "vite",
     "build:web": "tsc && vite build",
+    "build:ota": "node scripts/build-ota-bundle.mjs",
     "build": "tsc && vite build && tsc -p tsconfig.node.json",
     "preview": "vite preview",
     "electron:dev": "concurrently -k \"vite\" \"wait-on http://localhost:5173 && tsc -p tsconfig.node.json && electron .\"",
@@ -19,6 +20,7 @@
     "@capacitor/core": "^6.2.4",
     "@capacitor/ios": "^6.2.4",
     "@capacitor/local-notifications": "^6.1.3",
+    "@capgo/capacitor-updater": "^6.54.14",
     "adhan": "^4.4.3",
     "framer-motion": "^11.15.0",
     "lucide-react": "^0.468.0",

@@ -2,7 +2,14 @@ import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Sun, Moon, Power, MonitorDown, Clock, Calendar, Database, Laptop, RefreshCw, Download } from 'lucide-react';
 import type { AppSettings } from '../types';
-import { checkForAppUpdate, CURRENT_VERSION, type UpdateInfo } from '../utils/updateChecker';
+import { checkForAppUpdate, type UpdateInfo } from '../utils/updateChecker';
+import {
+  applyOtaUpdate,
+  checkAndDownloadOtaUpdate,
+  getActiveOtaVersion,
+  type OtaUpdateReady,
+} from '../utils/otaUpdater';
+import { isNativeApp } from '../utils/mobileScheduler';
 
 interface SettingsViewProps {
   settings: AppSettings;
@@ -14,11 +21,30 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ settings, onUpdateSe
   const isDesktop = typeof window !== 'undefined' && !!window.noorAPI;
   const [wakeStatus, setWakeStatus] = useState<{ ok: boolean; count: number; nextEvents: string[] } | null>(null);
   const [checkingUpdate, setCheckingUpdate] = useState(false);
+  const [otaReady, setOtaReady] = useState<OtaUpdateReady | null>(null);
   const [updateResult, setUpdateResult] = useState<{ status: 'idle' | 'latest' | 'available' | 'error'; info?: UpdateInfo }>({ status: 'idle' });
+  const activeVersion = getActiveOtaVersion();
+  const isNative = isNativeApp();
 
   const handleCheckUpdate = async () => {
     setCheckingUpdate(true);
     setUpdateResult({ status: 'idle' });
+    setOtaReady(null);
+
+    if (isNative) {
+      const ota = await checkAndDownloadOtaUpdate();
+      setCheckingUpdate(false);
+      if (ota.status === 'downloaded' && ota.update) {
+        setOtaReady(ota.update);
+        setUpdateResult({ status: 'available' });
+      } else if (ota.status === 'up-to-date') {
+        setUpdateResult({ status: 'latest' });
+      } else {
+        setUpdateResult({ status: 'error' });
+      }
+      return;
+    }
+
     const info = await checkForAppUpdate();
     setCheckingUpdate(false);
     if (!info) {
@@ -198,28 +224,41 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ settings, onUpdateSe
                 : 'التخزين المحلي نشط — التطبيق والأصوات متاحة للعمل دون إنترنت'}
             </span>
           </div>
-          <span className="text-slate-400 font-mono">v{CURRENT_VERSION}</span>
+          <span className="text-slate-400 font-mono">v{activeVersion}</span>
         </div>
 
-        {/* App Updates Checker (GitHub Releases APK) */}
+        {/* App Updates Checker (Live OTA inside APK + GitHub Releases) */}
         <div className="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className={`text-sm font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
-              تحديثات التطبيق (أندرويد APK)
+              {isNative ? 'التحديث التلقائي المباشر' : 'تحديثات التطبيق (أندرويد APK)'}
             </div>
             <div className={`text-xs mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
               {updateResult.status === 'latest'
-                ? `✓ أنت تستخدم أحدث إصدار (v${CURRENT_VERSION})`
+                ? `✓ أنت تستخدم أحدث إصدار (v${activeVersion})`
+                : otaReady
+                ? `🎉 تم تنزيل الإصدار v${otaReady.version} — اضغط لإعادة التشغيل`
                 : updateResult.status === 'available' && updateResult.info
                 ? `🎉 يتوفر إصدار جديد: v${updateResult.info.latestVersion}`
                 : updateResult.status === 'error'
-                ? 'لا يوجد إصدار منشور بعد أو تعذر الاتصال بـ GitHub'
-                : 'تحقق تلقائياً من وجود إصدار أحدث لتنزيله فوق النسخة الحالية'}
+                ? 'تعذر التحقق من التحديثات الآن — تأكد من الاتصال بالإنترنت'
+                : isNative
+                ? 'تنزل التحديثات تلقائياً داخل نفس التطبيق بدون تحميل APK جديد'
+                : 'تحقق تلقائياً من وجود إصدار أحدث لتنزيله'}
             </div>
           </div>
 
           <div className="flex items-center gap-2">
-            {updateResult.status === 'available' && updateResult.info && (
+            {otaReady && (
+              <button
+                onClick={() => applyOtaUpdate(otaReady)}
+                className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold shadow"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                <span>تحديث وإعادة التشغيل</span>
+              </button>
+            )}
+            {updateResult.status === 'available' && updateResult.info && !otaReady && (
               <button
                 onClick={() =>
                   window.open(

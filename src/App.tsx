@@ -37,6 +37,12 @@ import { ShareModal } from './components/ShareModal';
 import { MobileInstallBanner } from './components/MobileInstallBanner';
 import { UpdateBanner } from './components/UpdateBanner';
 import { checkForAppUpdate, type UpdateInfo } from './utils/updateChecker';
+import {
+  applyOtaUpdate,
+  checkAndDownloadOtaUpdate,
+  notifyOtaAppReady,
+  type OtaUpdateReady,
+} from './utils/otaUpdater';
 
 export function App() {
   const api = useMemo(() => getPlatformAPI(), []);
@@ -51,6 +57,7 @@ export function App() {
   const [selectedPrayer, setSelectedPrayer] = useState<PrayerTimeItem | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
   const [availableUpdate, setAvailableUpdate] = useState<UpdateInfo | null>(null);
+  const [otaUpdate, setOtaUpdate] = useState<OtaUpdateReady | null>(null);
   const [updateBannerHidden, setUpdateBannerHidden] = useState(false);
 
   useEffect(() => {
@@ -94,15 +101,28 @@ export function App() {
   }, [api]);
 
   useEffect(() => {
+    // Tell CapacitorUpdater this bundle booted properly (no rollback needed)
+    notifyOtaAppReady();
+
     let active = true;
-    const timer = setTimeout(() => {
-      checkForAppUpdate().then((info) => {
-        if (!active || !info || !info.hasUpdate) return;
-        const dismissed = localStorage.getItem('noor_dismissed_update');
-        if (dismissed === info.latestVersion) return;
-        setAvailableUpdate(info);
-        setUpdateBannerHidden(false);
-      });
+    const timer = setTimeout(async () => {
+      // 1. On native Android/iOS app: silently download live OTA update inside the same APK
+      if (isNativeApp()) {
+        const ota = await checkAndDownloadOtaUpdate();
+        if (active && ota.status === 'downloaded' && ota.update) {
+          setOtaUpdate(ota.update);
+          setUpdateBannerHidden(false);
+        }
+        return;
+      }
+
+      // 2. On Web / Desktop: check GitHub Releases for latest APK
+      const info = await checkForAppUpdate();
+      if (!active || !info || !info.hasUpdate) return;
+      const dismissed = localStorage.getItem('noor_dismissed_update');
+      if (dismissed === info.latestVersion) return;
+      setAvailableUpdate(info);
+      setUpdateBannerHidden(false);
     }, 2500);
     return () => {
       active = false;
@@ -313,15 +333,21 @@ export function App() {
 
         <main className="flex-1 overflow-y-auto scroll-touch p-4 sm:p-6 lg:p-8 pb-28 md:pb-8 relative">
           <AnimatePresence>
-            {availableUpdate && !updateBannerHidden && (
+            {(otaUpdate || availableUpdate) && !updateBannerHidden && (
               <UpdateBanner
+                otaUpdate={otaUpdate}
                 update={availableUpdate}
                 theme={settings?.theme ?? 'dark'}
+                onApplyOta={() => {
+                  if (otaUpdate) applyOtaUpdate(otaUpdate);
+                }}
                 onDismiss={() => {
-                  try {
-                    localStorage.setItem('noor_dismissed_update', availableUpdate.latestVersion);
-                  } catch {
-                    // ignore
+                  if (availableUpdate && !otaUpdate) {
+                    try {
+                      localStorage.setItem('noor_dismissed_update', availableUpdate.latestVersion);
+                    } catch {
+                      // ignore
+                    }
                   }
                   setUpdateBannerHidden(true);
                 }}
